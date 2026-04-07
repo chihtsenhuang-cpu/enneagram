@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>九型人格測驗</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #F7F4EF;
+    --surface: #FFFFFF;
+    --primary: #2C3E50;
+    --accent: #8B6F4E;
+    --accent2: #4A7C8E;
+    --text: #2C2C2C;
+    --text-light: #6B6B6B;
+    --border: #E0D9CF;
+    --fc-color: #8B6F4E;
+    --lk-color: #4A7C8E;
+    --success: #5B8A6F;
+    --warning: #C4824A;
+    --radius: 16px;
+    --shadow: 0 4px 24px rgba(44,62,80,0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans TC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ===== WELCOME ===== */
+  #screen-welcome {
+    align-items: center;
+    justify-content: center;
+    padding: 48px 32px;
+    text-align: center;
+    background: linear-gradient(160deg, #F7F4EF 0%, #EDE8DF 100%);
+  }
+  .welcome-ornament {
+    width: 80px; height: 80px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 28px;
+    font-size: 32px;
+  }
+  .welcome-title {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 32px; font-weight: 700;
+    color: var(--primary);
+    letter-spacing: 4px; margin-bottom: 12px;
+  }
+  .welcome-subtitle {
+    font-size: 16px; color: var(--text-light);
+    letter-spacing: 2px; margin-bottom: 40px;
+  }
+  .welcome-info {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 28px; margin-bottom: 36px;
+    box-shadow: var(--shadow);
+    text-align: left; max-width: 500px; width: 100%;
+  }
+  .info-row {
+    display: flex; align-items: center; gap: 14px;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+    font-size: 16px;
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-icon { font-size: 20px; width: 28px; text-align: center; }
+  .info-label { color: var(--text-light); font-size: 14px; width: 80px; flex-shrink: 0; }
+  .info-value { color: var(--primary); font-weight: 500; }
+  .btn-start {
+    background: var(--primary); color: white;
+    border: none; border-radius: 50px;
+    padding: 18px 56px; font-size: 18px;
+    font-family: 'Noto Sans TC', sans-serif;
+    font-weight: 500; letter-spacing: 3px;
+    cursor: pointer; transition: all 0.2s;
+    box-shadow: 0 4px 16px rgba(44,62,80,0.25);
+  }
+  .btn-start:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(44,62,80,0.3); }
+
+  /* ===== QUESTION SCREEN ===== */
+  #screen-question { background: var(--bg); }
+
+  .q-header {
+    background: var(--surface);
+    padding: 20px 28px 16px;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 10;
+    box-shadow: 0 2px 12px rgba(44,62,80,0.06);
+  }
+  .q-meta {
+    display: flex; justify-content: space-between;
+    align-items: center; margin-bottom: 12px;
+  }
+  .q-type-badge {
+    font-size: 12px; font-weight: 500;
+    letter-spacing: 2px; padding: 4px 12px;
+    border-radius: 20px; color: white;
+  }
+  .badge-fc { background: var(--fc-color); }
+  .badge-lk { background: var(--lk-color); }
+  .q-counter { font-size: 14px; color: var(--text-light); font-weight: 500; }
+  .progress-track {
+    height: 6px; background: var(--border);
+    border-radius: 3px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 3px; transition: width 0.4s ease;
+  }
+  .progress-fill.fc { background: var(--fc-color); }
+  .progress-fill.lk { background: var(--lk-color); }
+
+  /* ===== QUESTION BODY ===== */
+  .q-body {
+    flex: 1; padding: 28px 28px 12px;
+    display: flex; flex-direction: column; gap: 18px;
+  }
+  .q-instruction {
+    font-size: 14px; color: var(--text-light);
+    letter-spacing: 1px; text-align: center;
+  }
+
+  /* ===== FORCED CHOICE ===== */
+  .fc-options { display: flex; flex-direction: column; gap: 16px; }
+  .fc-option {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    font-size: 19px; line-height: 1.7;
+    cursor: pointer; transition: all 0.2s;
+    text-align: left;
+    font-family: 'Noto Sans TC', sans-serif;
+    color: var(--text);
+    box-shadow: var(--shadow);
+    position: relative; overflow: hidden;
+  }
+  .fc-option::before {
+    content: ''; position: absolute;
+    left: 0; top: 0; bottom: 0; width: 4px;
+    background: var(--fc-color); opacity: 0; transition: opacity 0.2s;
+  }
+  .fc-option:hover { border-color: var(--fc-color); transform: translateX(4px); }
+  .fc-option:hover::before { opacity: 1; }
+  .fc-option.selected { border-color: var(--fc-color); background: #FBF7F3; transform: translateX(4px); }
+  .fc-option.selected::before { opacity: 1; }
+  .option-label {
+    display: inline-block;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--border); color: var(--text-light);
+    font-size: 13px; font-weight: 600;
+    text-align: center; line-height: 28px;
+    margin-right: 12px; flex-shrink: 0; transition: all 0.2s;
+  }
+  .fc-option.selected .option-label { background: var(--fc-color); color: white; }
+
+  /* ===== LIKERT ===== */
+  .lk-statement {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 28px; font-size: 20px; line-height: 1.8;
+    box-shadow: var(--shadow);
+    border-left: 4px solid var(--lk-color);
+  }
+  .lk-scale { display: flex; flex-direction: column; gap: 12px; }
+  .lk-labels {
+    display: flex; justify-content: space-between;
+    padding: 0 4px; font-size: 12px; color: var(--text-light);
+  }
+  .lk-options { display: flex; gap: 10px; justify-content: center; }
+  .lk-option {
+    flex: 1; aspect-ratio: 1; max-width: 80px;
+    border: 2px solid var(--border);
+    border-radius: 12px; background: var(--surface);
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 600;
+    color: var(--text-light); box-shadow: var(--shadow);
+  }
+  .lk-option:hover { border-color: var(--lk-color); color: var(--lk-color); transform: translateY(-3px); }
+  .lk-option.selected {
+    background: var(--lk-color); border-color: var(--lk-color);
+    color: white; transform: translateY(-3px);
+  }
+
+  /* ===== NAV — 貼近題目底端 ===== */
+  .q-nav {
+    padding: 12px 28px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    /* 讓nav緊跟在body後，不撐開 */
+  }
+  .btn-nav {
+    padding: 14px 28px; border-radius: 50px;
+    font-size: 16px; font-family: 'Noto Sans TC', sans-serif;
+    font-weight: 500; cursor: pointer; transition: all 0.2s;
+    border: none; letter-spacing: 1px;
+  }
+  .btn-prev {
+    background: var(--surface); color: var(--text-light);
+    border: 2px solid var(--border);
+  }
+  .btn-prev:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-next {
+    background: var(--primary); color: white;
+    flex: 1; max-width: 220px;
+    box-shadow: 0 4px 16px rgba(44,62,80,0.2);
+  }
+  .btn-next:hover { background: #3d5166; transform: translateY(-1px); }
+  .btn-next:disabled {
+    background: var(--border); color: var(--text-light);
+    box-shadow: none; transform: none; cursor: not-allowed;
+  }
+
+  /* ===== TRANSITION ===== */
+  #screen-transition {
+    align-items: center; justify-content: center;
+    background: linear-gradient(160deg, #EAF2F5 0%, #F7F4EF 100%);
+    text-align: center; padding: 48px 32px;
+  }
+  .transition-icon { font-size: 56px; margin-bottom: 24px; }
+  .transition-title {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 28px; font-weight: 700;
+    color: var(--primary); letter-spacing: 3px; margin-bottom: 12px;
+  }
+  .transition-desc {
+    font-size: 16px; color: var(--text-light);
+    line-height: 1.8; max-width: 400px; margin: 0 auto 40px;
+  }
+
+  /* ===== RESULT ===== */
+  #screen-result { background: var(--bg); padding-bottom: 60px; }
+
+  .result-header {
+    background: var(--primary);
+    padding: 40px 28px 32px;
+    color: white; text-align: center;
+  }
+  .result-title {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 22px; letter-spacing: 4px;
+    margin-bottom: 28px; opacity: 0.85;
+  }
+  .result-types { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .result-type-card {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 14px; padding: 16px 24px;
+    flex: 1; min-width: 140px; max-width: 200px;
+  }
+  .result-type-label { font-size: 12px; letter-spacing: 2px; opacity: 0.7; margin-bottom: 6px; }
+  .result-type-name {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 24px; font-weight: 700; letter-spacing: 2px;
+  }
+  .result-type-subtitle { font-size: 13px; opacity: 0.8; margin-top: 4px; }
+  .result-type-sub2 {
+    font-size: 11px; opacity: 0.65; margin-top: 8px;
+    padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.2);
+    letter-spacing: 0.5px; line-height: 1.6;
+  }
+
+  /* 副型解說卡 */
+  .sub-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    overflow: hidden; box-shadow: var(--shadow);
+    border: 2px dashed var(--border);
+  }
+  .sub-card-header {
+    padding: 16px 24px;
+    display: flex; align-items: center; gap: 12px;
+    background: #F5F1EC;
+    border-bottom: 1px solid var(--border);
+  }
+  .sub-card-header.fc { border-left: 4px solid var(--fc-color); }
+  .sub-card-header.lk { border-left: 4px solid var(--lk-color); }
+  .sub-card-icon { font-size: 22px; }
+  .sub-card-tag { font-size: 11px; letter-spacing: 2px; color: var(--text-light); margin-bottom: 2px; }
+  .sub-card-type {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 18px; font-weight: 700;
+    letter-spacing: 2px; color: var(--primary);
+  }
+  .sub-card-note {
+    padding: 10px 24px;
+    font-size: 13px; color: var(--text-light);
+    font-style: italic; border-bottom: 1px solid var(--border);
+    letter-spacing: 0.3px;
+  }
+  .consistency-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    margin-top: 20px; padding: 8px 20px;
+    border-radius: 20px; font-size: 14px; font-weight: 500; letter-spacing: 1px;
+  }
+  .badge-consistent { background: rgba(91,138,111,0.3); color: #A8D5BC; }
+  .badge-different { background: rgba(196,130,74,0.3); color: #F5C49A; }
+
+  .result-body { padding: 24px; display: flex; flex-direction: column; gap: 24px; }
+
+  /* ===== RADAR — 兩個分開 ===== */
+  .radars-row {
+    display: flex; gap: 16px; flex-wrap: wrap;
+  }
+  .radar-section {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 20px; box-shadow: var(--shadow);
+    flex: 1; min-width: 280px;
+  }
+  .section-title {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 15px; color: var(--primary);
+    letter-spacing: 2px; margin-bottom: 14px;
+    padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title-dot {
+    width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+  }
+
+  /* ===== DESCRIPTION CARDS ===== */
+  .desc-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    overflow: hidden; box-shadow: var(--shadow);
+  }
+  .desc-card-header {
+    padding: 20px 24px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .desc-card-header.fc { background: linear-gradient(135deg, #8B6F4E, #A0845E); }
+  .desc-card-header.lk { background: linear-gradient(135deg, #4A7C8E, #5A8FA3); }
+  .desc-card-icon {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .desc-card-meta { color: white; }
+  .desc-card-tag { font-size: 11px; letter-spacing: 2px; opacity: 0.8; }
+  .desc-card-type {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 22px; font-weight: 700; letter-spacing: 2px;
+  }
+  .desc-highlights {
+    padding: 20px 24px;
+    background: #FAFAFA;
+    border-bottom: 1px solid var(--border);
+  }
+  .highlight-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 7px 0; font-size: 17px; line-height: 1.6;
+  }
+  .highlight-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    margin-top: 8px; flex-shrink: 0;
+  }
+  .dot-fc { background: var(--fc-color); }
+  .dot-lk { background: var(--lk-color); }
+
+  .desc-detail {
+    padding: 24px;
+    font-size: 16px; line-height: 2.0;
+    color: var(--text);
+  }
+
+  /* 補充說明分區 */
+  .desc-sections { display: flex; flex-direction: column; gap: 0; }
+  .desc-section {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .desc-section:last-child { border-bottom: none; }
+  .desc-section-label {
+    font-size: 11px; letter-spacing: 2px;
+    color: var(--text-light); margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  .desc-section-text {
+    font-size: 16px; line-height: 2.0; color: var(--text);
+  }
+
+  .btn-restart {
+    display: block; margin: 8px auto 0;
+    padding: 16px 48px;
+    background: var(--surface);
+    border: 2px solid var(--primary);
+    color: var(--primary); border-radius: 50px;
+    font-size: 16px; font-family: 'Noto Sans TC', sans-serif;
+    font-weight: 500; letter-spacing: 2px; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-restart:hover { background: var(--primary); color: white; }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-in { animation: fadeSlideUp 0.35s ease forwards; }
+</style>
+</head>
+<body>
+
+<!-- WELCOME -->
+<div id="screen-welcome" class="screen active">
+  <div class="welcome-ornament">⬡</div>
+  <h1 class="welcome-title">九型人格測驗</h1>
+  <p class="welcome-subtitle">Enneagram Assessment</p>
+  <div class="welcome-info">
+    <div class="info-row">
+      <span class="info-icon">📝</span>
+      <span class="info-label">第一部分</span>
+      <span class="info-value">風格傾向 · 72題兩選一</span>
+    </div>
+    <div class="info-row">
+      <span class="info-icon">🔍</span>
+      <span class="info-label">第二部分</span>
+      <span class="info-value">內在驅動 · 45題量尺評分</span>
+    </div>
+    <div class="info-row">
+      <span class="info-icon">⏱</span>
+      <span class="info-label">預估時間</span>
+      <span class="info-value">約 20–25 分鐘</span>
+    </div>
+    <div class="info-row">
+      <span class="info-icon">💡</span>
+      <span class="info-label">作答提示</span>
+      <span class="info-value">依直覺選擇，沒有對錯之分</span>
+    </div>
+  </div>
+  <button class="btn-start" onclick="startQuiz()">開始測驗</button>
+</div>
+
+<!-- QUESTION -->
+<div id="screen-question" class="screen">
+  <div class="q-header">
+    <div class="q-meta">
+      <span class="q-type-badge" id="q-badge">風格傾向</span>
+      <span class="q-counter" id="q-counter">1 / 117</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill fc" id="progress-fill"></div>
+    </div>
+  </div>
+  <div class="q-body" id="q-body"></div>
+  <div class="q-nav">
+    <button class="btn-nav btn-prev" id="btn-prev" onclick="prevQuestion()">← 上一題</button>
+    <button class="btn-nav btn-next" id="btn-next" onclick="nextQuestion()" disabled>繼續 →</button>
+  </div>
+</div>
+
+<!-- TRANSITION -->
+<div id="screen-transition" class="screen">
+  <div class="transition-icon">🔍</div>
+  <h2 class="transition-title">第一部分完成</h2>
+  <p class="transition-desc">
+    接下來是第二部分<br>
+    請根據每個描述，選擇最符合自己的程度<br><br>
+    <strong>1</strong> = 非常不符合　<strong>5</strong> = 非常符合
+  </p>
+  <button class="btn-start" onclick="startLikert()">繼續第二部分</button>
+</div>
+
+<!-- RESULT -->
+<div id="screen-result" class="screen">
+  <div class="result-header">
+    <div class="result-title">測驗結果</div>
+    <div class="result-types">
+      <div class="result-type-card">
+        <div class="result-type-label">風格傾向・主型</div>
+        <div class="result-type-name" id="result-fc-name">—</div>
+        <div class="result-type-subtitle" id="result-fc-sub">—</div>
+        <div class="result-type-sub2" id="result-fc-sub2"></div>
+      </div>
+      <div class="result-type-card">
+        <div class="result-type-label">內在驅動・主型</div>
+        <div class="result-type-name" id="result-lk-name">—</div>
+        <div class="result-type-subtitle" id="result-lk-sub">—</div>
+        <div class="result-type-sub2" id="result-lk-sub2"></div>
+      </div>
+    </div>
+    <div class="consistency-badge" id="consistency-badge">
+      <span id="consistency-icon">✅</span>
+      <span id="consistency-text">風格與驅動高度一致</span>
+    </div>
+  </div>
+
+  <div class="result-body">
+    <!-- 兩個雷達圖並排 -->
+    <div class="radars-row">
+      <div class="radar-section">
+        <div class="section-title">
+          <div class="section-title-dot" style="background:var(--fc-color)"></div>
+          風格傾向分布
+        </div>
+        <canvas id="radarFC" width="320" height="320" style="width:100%;max-width:320px;display:block;margin:0 auto"></canvas>
+      </div>
+      <div class="radar-section">
+        <div class="section-title">
+          <div class="section-title-dot" style="background:var(--lk-color)"></div>
+          內在驅動分布
+        </div>
+        <canvas id="radarLK" width="320" height="320" style="width:100%;max-width:320px;display:block;margin:0 auto"></canvas>
+      </div>
+    </div>
+
+    <!-- FC Card -->
+    <div class="desc-card" id="desc-fc"></div>
+    <!-- FC Sub Card -->
+    <div id="desc-fc-sub" style="display:none"></div>
+    <!-- LK Card -->
+    <div class="desc-card" id="desc-lk"></div>
+    <!-- LK Sub Card -->
+    <div id="desc-lk-sub" style="display:none"></div>
+
+    <button class="btn-restart" onclick="restart()">重新測驗</button>
+  </div>
+</div>
+
+<script>
+const TYPE_NAMES = {1:'一型',2:'二型',3:'三型',4:'四型',5:'五型',6:'六型',7:'七型',8:'八型',9:'九型'};
+const TYPE_SUBTITLES = {1:'完美主義者',2:'給予者',3:'成就者',4:'個人主義者',5:'觀察者',6:'忠誠者',7:'享樂主義者',8:'挑戰者',9:'和平者'};
+const TYPE_ICONS = {1:'⚖️',2:'🤝',3:'🏆',4:'🎨',5:'🔭',6:'🛡️',7:'✨',8:'🦁',9:'🕊️'};
+
+const DESCRIPTIONS = {
+  1: {
+    fc: {
+      highlights: [
+        '做事有原則、重視正確性、對自己和工作要求高。',
+        '會主動指出問題、不輕易妥協、傾向按規範行事。',
+        '壓力下可能變得挑剔或自我批評。'
+      ],
+      sections: [
+        { label: '工作特質', text: '這類型在工作上展現強烈的責任感和自我要求，細節處理能力強，不容易接受「差不多就好」的態度。在業務工作上，他會把流程和合規做得很仔細，文件報告整齊正確，出包率低。但也可能因為太在意做對而讓行動速度變慢，或是在細節上花費過多時間。' },
+        { label: '與人互動', text: '他對自己嚴格，對身邊的人也容易有相同標準。這不是故意挑剔，而是他真心認為把事情做好是應該的。他說話直接，如果看到做法不對的地方，往往壓不住想要指出來的衝動。主管要理解這是他的誠意，不是找麻煩。' },
+        { label: '帶人建議', text: '給他清楚的標準和規範，讓他知道「什麼是對的」，他就會全力執行。讚美他時，要具體指出哪個部分做得好、為什麼好，空洞的稱讚對他意義不大。給他的任務盡量有明確的品質標準，讓他知道「做到這樣就夠了」，幫他設定合理的完成線，避免他永遠覺得還不夠好。' }
+      ]
+    },
+    lk: {
+      highlights: [
+        '內心有一把持續運作的批判尺，對自己的錯誤很難放下。',
+        '最需要的認可是：「你做得很正確、很負責任。」',
+        '壓力大時可能突然情緒化或感到委屈，這是壓抑已久的不滿在釋放。'
+      ],
+      sections: [
+        { label: '核心驅動', text: '他內心深處害怕做錯事、害怕被批評、害怕有缺陷。這個恐懼驅使他不斷自我要求，表面上看起來是完美主義，實際上是一種持續的焦慮狀態。他對自己比對任何人都嚴格，因為他無法接受「自己是那個做錯的人」。' },
+        { label: '情緒模式', text: '他壓抑憤怒的能力很強，但不代表沒有不滿。長期累積下來，壓力很大時可能突然情緒化，讓旁人措手不及。這時候他需要的不是被說教，而是被理解。給他一個說話的空間，讓他說出哪裡讓他感到委屈。' },
+        { label: '如何給反饋', text: '給他反饋時，建議主管先肯定他的用心和原則，再提出調整方向。「你這次報告做得很認真，如果下次在客戶語言上再調整一些會更好」，比「你說話太硬了」容易被接受得多。他不需要主管幫他降低標準，而是需要聽到「這樣已經夠好了，可以放手了」。' }
+      ]
+    }
+  },
+  2: {
+    fc: {
+      highlights: [
+        '自然地關注他人需求，樂於提供支持和幫助。',
+        '在團隊中扮演照顧者角色，容易與人建立信任關係。',
+        '壓力下可能變得強勢，要求別人按他的方式來。'
+      ],
+      sections: [
+        { label: '工作特質', text: '這類型天生對人際敏感，能快速感受到同事和客戶的需求，在業務工作上是很強的優勢。他與客戶的關係通常建立得很自然，因為客戶能感受到他的真心關懷，而不只是在做業務。他也容易成為團隊裡大家遇到問題時第一個找的人。' },
+        { label: '潛在挑戰', text: '他願意付出，但內心其實有期待被回應。如果長期付出卻得不到感謝或回應，可能會累積失落感，甚至因為長期壓抑而在某個時間點爆發，用主管意想不到的強烈方式表達不滿。主管要留意他是否在過度付出而忽略自己的業績目標。' },
+        { label: '帶人建議', text: '定期讓他知道他的付出被看見，這對他來說比加薪更有激勵效果。可以給他帶新人、支援同事的機會，讓他感受到自己的重要性。當他表現得特別強勢時，通常是他感覺自己的付出被忽視了，這時候先讓他感受到被看見，再解決事情本身。' }
+      ]
+    },
+    lk: {
+      highlights: [
+        '內心深處需要「被需要」，從幫助別人中獲得自我價值感。',
+        '最需要的認可是：「有你真的差很多，你對我們很重要。」',
+        '壓力大時可能情緒化或強勢，其實是長期付出後的反彈。'
+      ],
+      sections: [
+        { label: '核心驅動', text: '他幫助別人不完全是無私的，背後有「希望自己是不可缺少的人」的渴望。這不是缺點，而是他的動力來源。他最害怕的是「沒有人需要我」，這讓他不斷地靠近別人、提供幫助，藉此確認自己的存在價值。' },
+        { label: '情緒模式', text: '他很容易感受到別人的情緒，有時候甚至比當事人更早察覺。這讓他在關係中非常敏銳，但也容易把別人的情緒狀態當成自己的責任。當他感覺「沒有人需要我」或「我的付出被忽視了」時，他的情緒會受到很大的影響。' },
+        { label: '如何給反饋', text: '和他溝通時，先讓他感受到被重視，再進入正題。「你這段時間幫了很多人，我都有看到。我想跟你聊一件事，幫助你做得更好」，這樣的開場他能接受。避免在他剛付出很多的時候直接給批評，那個時間點他的情緒很脆弱。' }
+      ]
+    }
+  },
+  3: {
+    fc: {
+      highlights: [
+        '目標導向、行動力強、在意成果和表現。',
+        '能快速適應不同場合，懂得展現自己的優勢。',
+        '壓力下可能變得麻木停擺，失去一貫的積極。'
+      ],
+      sections: [
+        { label: '工作特質', text: '這類型有強烈的成就動機，給他清楚的目標和可衡量的成果，他就會全力衝刺。他很在意別人怎麼看他，公開肯定對他的激勵效果遠大於私下稱讚。他能快速讀懂場合，知道什麼時候該展現什麼樣的自己，在客戶面前的表現通常讓人印象深刻。' },
+        { label: '潛在挑戰', text: '他可能為了看起來成功而忽略過程的品質，或是在不確定的情況下假裝胸有成竹。主管需要創造一個「可以說不確定」的安全空間，讓他不需要一直維持完美形象。當他突然失去動力、變得麻木時，通常是他在某件事上感受到挫敗，這時候不要催他，先讓他恢復。' },
+        { label: '帶人建議', text: '給他設定清楚的指標，讓他知道「達到什麼叫成功」。定期公開認可他的成果，讓他在團隊面前被看見。給反饋時先肯定成果，再針對具體行為提出改善方向，避免讓他覺得整個人被否定了。讓他參與有挑戰性的任務，給他展現能力的舞台。' }
+      ]
+    },
+    lk: {
+      highlights: [
+        '內心深處害怕失敗、害怕顯得無能。',
+        '最需要的認可是：「你表現得很好，大家都看到你的能力。」',
+        '壓力大時可能突然失去動力，變得什麼都不想做。'
+      ],
+      sections: [
+        { label: '核心驅動', text: '他的積極和自信背後，有一層對失敗的恐懼在驅動。這讓他表現優異，但也讓他難以承認自己不會或做錯，因為承認失敗對他來說等同於承認自己沒有價值。他習慣把情緒擱置一旁，先把事情做完，但這也讓他與自己的真實感受漸漸疏遠。' },
+        { label: '情緒模式', text: '他不太容易在別人面前展現脆弱，通常會把失落或焦慮包裝成「沒關係、繼續前進」。當他突然消沉、變得什麼都不想做時，表示他內心正在承受比平常大得多的壓力，這時候他需要的不是被推著繼續跑，而是被允許暫時停下來。' },
+        { label: '如何給反饋', text: '給他反饋時，先肯定他的努力和已達成的成果，再針對具體行為提出調整建議。「你這次提案的架構做得很好，如果在數據呈現上再強化一點會更有說服力」，這樣他能接受。避免用「你這個人怎麼都這樣」這種針對身分的批評，只針對行為，他才不會防禦。' }
+      ]
+    }
+  },
+  4: {
+    fc: {
+      highlights: [
+        '重視真實性和獨特性，不喜歡表面化的互動。',
+        '情感細膩，對有意義的工作投入度高。',
+        '壓力下可能變得情緒化，需要時間消化感受。'
+      ],
+      sections: [
+        { label: '工作特質', text: '這類型對工作的意義感要求高，如果只是為了完成任務而工作，他很快會失去動力。給他有創意空間或能展現個人風格的工作，投入度會大幅提升。他對客戶的感受非常敏銳，能在對話中捕捉到別人說不出口的需求，這在業務工作上是很珍貴的能力。' },
+        { label: '潛在挑戰', text: '他容易陷入情緒，有時候一件看似小事的事會讓他難過很久，影響工作狀態。他也可能因為太在意「真實性」而難以配合一些需要配合場合演出的業務情境。主管不要告訴他「大家都這樣做」，那對他沒有用，而是幫他找到在規範內展現自己風格的空間。' },
+        { label: '帶人建議', text: '情緒低落時給他空間，不要急著要他振作或告訴他「想開點」。讓他知道你理解他有自己的感受方式，同時幫他設定合理的行動節點。給他的任務盡量有一定的深度或意義，讓他感覺自己在做有價值的事。公開的稱讚他比較不在意，私下真心的一句「你這個方式很有你的風格」更讓他感到被看見。' }
+      ]
+    },
+    lk: {
+      highlights: [
+        '內心深處害怕自己只是平凡、沒有特色的人。',
+        '最需要的認可是：「你的想法和感受很獨特，我真的理解你。」',
+        '壓力大時可能變得黏人或過度討好，尋求他人認同。'
+      ],
+      sections: [
+        { label: '核心驅動', text: '他渴望被真正理解，而不只是被接受。他最害怕的是成為一個普通人、一個和別人沒有兩樣的人。這讓他持續尋找和展現自己的獨特性，有時候甚至會放大自己的不同，因為「被看見的與眾不同」讓他確認自己的存在意義。' },
+        { label: '情緒模式', text: '他對「敷衍」非常敏感。如果他感覺主管只是在走程序，或者沒有真正在聽他說話，他會快速關閉自己。他的情緒有高峰和低谷，低谷時可能會變得特別需要陪伴和認同。壓力很大時，他可能會反常地變得討好、配合，這是他在用一種不像自己的方式尋求安全感。' },
+        { label: '如何給反饋', text: '花時間真正聽他說話，回應他的感受，比給他任何實質獎勵都有效。「我知道這件事對你來說很重要，你的感覺是對的」這樣的回應讓他感到被理解。給他反饋時，承認他的感受之後再談事情本身，不要跳過情緒直接到「但你應該怎麼做」。' }
+      ]
+    }
+  },
+  5: {
+    fc: {
+      highlights: [
+        '獨立思考、做事前習慣充分理解狀況。',
+        '不需要太多社交互動，專注力強、分析能力佳。',
+        '壓力下可能衝動行事，做出不像自己的草率決定。'
+      ],
+      sections: [
+        { label: '工作特質', text: '這類型在業務工作上需要一段準備和理解的時間，不要期待他馬上就能侃侃而談。給他足夠的資訊和時間，他會準備得非常充分，對產品和客戶問題的掌握度往往讓人驚訝。他的話不多，但說出來的往往有料，和客戶建立關係的方式是靠專業和深度，而不是表面熱情。' },
+        { label: '潛在挑戰', text: '他不喜歡被催促，也不喜歡被過度關注或突然被問到還沒準備好的問題。在公開場合，他可能顯得比較冷淡或不積極，但私下他通常有非常細緻的思考。他可能因為太保護自己的時間和精力，而顯得對團隊事務不夠投入。' },
+        { label: '帶人建議', text: '主管要習慣主動問他的想法，因為他不太會主動開口分享。約他開會或討論時，提前告知主題，讓他有時間準備，不要突然拉他進來即興討論。當他願意主動分享想法時，認真聽並給予具體肯定，這對他來說意義重大。給他獨立工作的空間，不要過度check-in。' }
+      ]
+    },
+    lk: {
+      highlights: [
+        '內心深處需要保有自己的私人空間和思考時間。',
+        '最需要的認可是：「你的分析和專業讓我很信服。」',
+        '壓力大時可能突然變得衝動，這是他能量耗盡時的反應。'
+      ],
+      sections: [
+        { label: '核心驅動', text: '他把自己的時間、能量和私人空間視為最珍貴的資源，不輕易分享。他最害怕的是「被掏空」——被別人的要求、情緒、社交需求耗盡，讓自己沒有思考和恢復的空間。這讓他在關係中設立很多邊界，不是因為冷漠，而是一種自我保護。' },
+        { label: '情緒模式', text: '他通常不輕易表達情緒，外表看起來平靜，但內心可能有很複雜的感受在運作。當他能量嚴重耗盡時，可能反常地變得衝動或情緒化，讓旁人摸不著頭緒。這通常是他長期壓抑之後的崩潰，而不是他的正常狀態。' },
+        { label: '如何給反饋', text: '不要在公開場合突然要他發言或表態，他需要事先準備的空間。給他反饋時，用邏輯和事實說話，避免情緒性的措辭，他更容易接受。給他時間消化，不要要求他當場回應。當他問很多問題時，不是在質疑你，而是他需要充分理解才能放心行動。' }
+      ]
+    }
+  },
+  6: {
+    fc: {
+      highlights: [
+        '謹慎、可靠、重視團隊的信任和支持。',
+        '做事前會評估風險，不輕易在沒有確認的情況下行動。',
+        '壓力下可能過度在意表現，用忙碌掩飾內心的不安。'
+      ],
+      sections: [
+        { label: '工作特質', text: '這類型是團隊裡最忠實的成員，一旦信任主管，會全力執行交代的事。他對風險和問題想得很周全，能在別人還沒看到問題前就提出警示，這是很有價值的能力。在業務工作上，他會把客戶的疑慮準備得非常充分，不容易被客戶的問題打到。' },
+        { label: '潛在挑戰', text: '他需要清楚的方向和明確的支持，不確定感會讓他焦慮、反覆確認。他可能因為太害怕出錯而行動偏慢，或是在主管沒有明確表態時不敢推進。壓力很大時，他可能反常地變得好勝、積極表現，這其實是他用行動來掩蓋內心的不安全感。' },
+        { label: '帶人建議', text: '主動表態支持，讓他知道犯錯不會被放棄，這樣他才能放開手去嘗試。當他反覆確認同一件事時，給他一個明確的答案，不要用「你自己判斷」帶過，那對他來說等於沒有答案。善用他的風險意識，讓他負責把關流程或找出潛在問題，他會做得很好。' }
+      ]
+    },
+    lk: {
+      highlights: [
+        '內心深處害怕在需要幫助時沒有人支持他。',
+        '最需要的認可是：「我支持你，你不是一個人在面對這件事。」',
+        '壓力大時可能變得好勝，用表現來掩飾內心的不安全感。'
+      ],
+      sections: [
+        { label: '核心驅動', text: '他對主管和團隊的信任需要時間建立，但一旦建立就非常穩固。他最害怕的是「在需要支持的時候，身邊沒有可以依靠的人」。這讓他非常在意忠誠和信任的關係，也讓他很難快速信任一個新的主管或環境。' },
+        { label: '情緒模式', text: '他內心的焦慮往往比外表顯示的更多。他可能在表面上顯得謹慎平靜，但腦子裡已經把各種可能出錯的狀況都跑過一遍了。這種持續的警覺讓他很疲憊，當他感受到充分的支持和安全感時，他才能真正放鬆下來發揮實力。' },
+        { label: '如何給反饋', text: '在他剛入職的階段，主管要主動且頻繁地表態支持，不要等他來問。給他反饋時，先讓他知道你是站在他這邊的，再談哪裡需要改善。避免模糊的指示，給他越具體的方向越好。當他說「我不確定這樣做對不對」時，給他一個明確的答案，再解釋為什麼。' }
+      ]
+    }
+  },
+  7: {
+    fc: {
+      highlights: [
+        '充滿活力和熱情，天生樂觀、容易帶動氣氛。',
+        '喜歡多元嘗試，對新事物接受度高。',
+        '壓力下可能變得完美主義、對細節過度挑剔。'
+      ],
+      sections: [
+        { label: '工作特質', text: '這類型在業務工作上的優勢是人際魅力和正向能量，客戶容易對他產生好感。他創意豐富，能快速想到不同的切入方式，在陌生開發和破冰上特別有天分。他也能讓團隊氣氛保持活絡，是提振士氣的重要角色。' },
+        { label: '潛在挑戰', text: '他的挑戰是專注力和深度。他可能同時有很多想法和計畫，卻難以深入執行其中一個。廣撒網但沒有深耕，容易讓業績看起來忙碌卻沒有實質成果。無聊和重複性的工作會讓他快速失去動力，主管要留意他是否在迴避必要但枯燥的工作。' },
+        { label: '帶人建議', text: '幫他設定明確的優先順序，並定期確認執行進度，避免他廣撒網卻沒有成果。給他多元的工作內容，讓他保持新鮮感。和他討論他的工作目標和發展方向，讓他看到未來的可能性，這比任何規定和管控都有效。' }
+      ]
+    },
+    lk: {
+      highlights: [
+        '內心深處害怕被困住、失去自由和可能性。',
+        '最需要的認可是：「你帶來的活力和創意讓這個團隊更好。」',
+        '壓力大時可能突然變得挑剔，這是他感到受限時的反應。'
+      ],
+      sections: [
+        { label: '核心驅動', text: '他最害怕的是「被困住」——被無聊的工作、被限制的環境、被固定的模式困住，讓他看不到任何令人期待的可能性。這讓他持續尋找新的刺激和選項，保持對未來的想像，因為「還有很多可能性」讓他感到安心。' },
+        { label: '情緒模式', text: '他很擅長把不愉快的情緒轉化成樂觀的解讀，但這也讓他有時候迴避了真正需要面對的困難或情緒。當他感到受限或被逼到角落時，可能反常地變得完美主義和挑剔，這是他在用批判外部世界來處理內心的不舒服。' },
+        { label: '如何給反饋', text: '和他溝通時，把規定或限制包裝成「讓他達到更好的可能性」的方式，會比直接命令更有效。「如果你在這個客戶身上深耕，你的業績可以達到XX」比「你要專注在這個客戶上」更能激勵他。當他開始抱怨工作無聊時，這是他在發出需要變化的訊號，要認真看待，否則他可能真的開始考慮離開。' }
+      ]
+    }
+  },
+  8: {
+    fc: {
+      highlights: [
+        '直接、有主見、天生有領導氣場。',
+        '不喜歡拐彎抹角，說話做事都很有力道。',
+        '壓力下可能退縮封閉，把自己關起來。'
+      ],
+      sections: [
+        { label: '工作特質', text: '這類型在業務工作上有天然的說服力和氣場，客戶容易感受到他的強度和自信。他說話直接、果斷，不需要長時間鋪墊就能切入正題。他也樂於承擔責任，願意在困難的情況下站出來，是團隊裡最能扛事情的人之一。' },
+        { label: '潛在挑戰', text: '他對被控制或被質疑非常敏感，如果感覺主管在微管理他，或者不信任他的判斷，他的反應可能非常強烈。他的直接有時候會讓客戶或同事感到壓力，主管要幫他意識到「力道的拿捏」在不同情境下的重要性。' },
+        { label: '帶人建議', text: '給他足夠的自主空間，讓他用自己的方式達到目標，不要過度規定他怎麼做。一旦他信任你，他會是最願意替你衝鋒陷陣的人。批評他時要直接、有理有據，委婉或模糊反而讓他不耐煩。當他退縮或安靜下來時，私下一對一關心，不要在公開場合逼他說出問題。' }
+      ]
+    },
+    lk: {
+      highlights: [
+        '內心深處害怕被控制、被掌握弱點。',
+        '最需要的認可是：「我信任你的判斷，這件事交給你主導。」',
+        '壓力大時可能突然退縮，這是他在保護自己的脆弱。'
+      ],
+      sections: [
+        { label: '核心驅動', text: '他展現強大的背後，有一個不輕易示人的脆弱核心。他最害怕的是「被別人掌握弱點、被控制、失去自主權」。這讓他習慣主導事情，用強烈的外表保護自己，確保沒有人可以傷害到他真正在乎的事和人。' },
+        { label: '情緒模式', text: '他不輕易示弱，因為在他的世界觀裡，展現脆弱是危險的。但當他確實信任一個人時，他可能會在私下展現出出乎意料的柔軟和關懷。當他突然變得安靜和退縮時，不要忽視，這代表他承受了很大的壓力，正在用孤立自己的方式保護內心的脆弱。' },
+        { label: '如何給反饋', text: '給他反饋時要直接、有力、有依據。「你上次和那個客戶的方式太強勢，對方之後沒有回應」比「你是不是可以溫和一點」更容易被接受，因為前者是事實，後者他聽起來像在叫他變成另一個人。讓他參與決策過程，給他選擇權，而不是直接告訴他該怎麼做。' }
+      ]
+    }
+  },
+  9: {
+    fc: {
+      highlights: [
+        '隨和、好相處，天生有讓人放鬆的氣質。',
+        '配合度高，不容易和別人起衝突。',
+        '壓力下可能變得焦慮，反覆確認各種可能出錯的狀況。'
+      ],
+      sections: [
+        { label: '工作特質', text: '這類型在業務工作上的優勢是讓客戶感到舒服和被接納，他的存在很少讓人感到壓力或對立，客戶容易在他面前放鬆。他有很強的傾聽能力，能讓客戶感覺被認真對待。在團隊中，他通常是讓大家感覺溫和、穩定的存在。' },
+        { label: '潛在挑戰', text: '他的挑戰是主動性。他傾向等待而不是主動出擊，在業務工作上容易停在「維持關係」而不往前推進。他也很難明確說出自己的意見或立場，因為他不想製造衝突。主管不能因為他配合度高就以為他一切都好，他可能默默承受著很多而沒有說出來。' },
+        { label: '帶人建議', text: '幫他設定明確的行動目標，並定期追蹤，因為他需要外部結構幫助他推進。主動問他的想法和感受，給他開口的機會——他說「都可以」的時候，不代表他真的沒有想法。一對一的環境比團體會議更適合他表達意見。讓他知道他在這裡很重要，因為他很容易覺得自己的存在可有可無。' }
+      ]
+    },
+    lk: {
+      highlights: [
+        '內心深處害怕衝突和緊張，渴望平靜和諧。',
+        '最需要的認可是：「你在這裡很重要，我們需要你。」',
+        '壓力大時可能變得焦慮，反覆想各種可能出問題的狀況。'
+      ],
+      sections: [
+        { label: '核心驅動', text: '他習慣把自己的需求放在最後，常常不說出自己真正的想法，因為他不想成為製造衝突的人。他最害怕的是「因為我而讓氣氛變得緊張」，這讓他傾向於消融自己，配合大家，直到他的存在感幾乎看不見。' },
+        { label: '情緒模式', text: '他壓抑情緒的能力很強，但不代表他沒有感受。長期消融自己的需求，可能讓他在某個時間點突然爆發，或是用消極的方式抵抗（拖延、拒絕推進）。壓力很大時，他可能反常地變得焦慮，反覆想各種可能出問題的狀況，這和他平日平靜的形象很不一樣。' },
+        { label: '如何給反饋', text: '用溫和的方式給他反饋，直接或強硬的語氣會讓他關閉自己。「我想聽聽你對這件事的想法，你覺得我們可以怎麼做更好？」比「你怎麼都不主動」更能讓他開口。幫他練習說出自己的立場，給他機會表達不同意見而不用擔心後果，這是帶他最重要的功課。' }
+      ]
+    }
+  }
+};
+
+const FC_QUESTIONS = [{"id":"FC59","pair":"5-9","A":{"type":5,"text":"我需要大量獨處的時間來保有自己的思考空間"},"B":{"type":9,"text":"我需要周遭環境保持平靜和諧，才能讓自己感到放鬆"},"display_num":1},{"id":"FC47","pair":"4-7","A":{"type":4,"text":"我願意停留在負面情緒裡，因為那也是真實自我的一部分"},"B":{"type":7,"text":"遇到負面情緒時，我傾向轉移注意力，尋找讓自己開心的事"},"display_num":2},{"id":"FC70","pair":"7-9","A":{"type":7,"text":"我的生活節奏很快，總是有很多想做的事情和計畫"},"B":{"type":9,"text":"我的生活節奏比較慢，我享受平靜不慌不忙的感覺"},"display_num":3},{"id":"FC54","pair":"5-6","A":{"type":5,"text":"我不太需要別人的支持，獨立解決問題讓我感到自在"},"B":{"type":6,"text":"知道身邊有可以依靠的人，對我來說非常重要"},"display_num":4},{"id":"FC06","pair":"1-4","A":{"type":1,"text":"我傾向用客觀的標準來評斷一件事做得好不好"},"B":{"type":4,"text":"我傾向用自己內心的感受來判斷一件事值不值得做"},"display_num":5},{"id":"FC11","pair":"1-7","A":{"type":1,"text":"我認為把一件事做好比嘗試很多新事物更有價值"},"B":{"type":7,"text":"我認為保持開放和嘗試新可能比專注在單一事物更重要"},"display_num":6},{"id":"FC37","pair":"3-7","A":{"type":7,"text":"我喜歡同時探索多個方向，不太想把自己綁在單一目標上"},"B":{"type":3,"text":"我會為了達成一個重要目標，專注投入並犧牲其他事情"},"display_num":7},{"id":"FC60","pair":"5-9","A":{"type":5,"text":"我退出社交是因為我需要保護自己的能量和空間"},"B":{"type":9,"text":"我退出社交是因為我不想造成別人的麻煩或引起衝突"},"display_num":8},{"id":"FC07","pair":"1-5","A":{"type":1,"text":"發現問題時，我會想立刻介入處理"},"B":{"type":5,"text":"發現問題時，我會先退一步觀察和分析"},"display_num":9},{"id":"FC16","pair":"1-9","A":{"type":9,"text":"我傾向配合團隊的節奏，不會特別堅持自己的方式"},"B":{"type":1,"text":"我對自己和工作有明確的標準，不太容易妥協"},"display_num":10},{"id":"FC72","pair":"8-9","A":{"type":8,"text":"我說話直接，有什麼想法就說，不太會拐彎抹角"},"B":{"type":9,"text":"我說話溫和，會考慮對方的感受，盡量不讓人感到不舒服"},"display_num":11},{"id":"FC64","pair":"6-8","A":{"type":6,"text":"我對權威或規則有時候會又依賴又質疑，不確定該不該信任"},"B":{"type":8,"text":"我不太在意別人的權威，我更相信自己的判斷和決定"},"display_num":12},{"id":"FC57","pair":"5-8","A":{"type":5,"text":"我傾向透過深思熟慮和充分準備來建立自己的影響力"},"B":{"type":8,"text":"我傾向透過直接行動和強烈意志來建立自己的影響力"},"display_num":13},{"id":"FC25","pair":"2-7","A":{"type":2,"text":"和別人在一起時，我更享受照顧對方、讓對方感覺被支持"},"B":{"type":7,"text":"和別人在一起時，我更享受一起玩樂、創造開心的體驗"},"display_num":14},{"id":"FC19","pair":"2-4","A":{"type":2,"text":"在關係中我更常關注對方需要什麼"},"B":{"type":4,"text":"在關係中我更常思考對方是否真正理解我"},"display_num":15},{"id":"FC35","pair":"3-6","A":{"type":6,"text":"面對新挑戰時，我傾向先評估風險，確認有足夠支持再行動"},"B":{"type":3,"text":"面對新挑戰時，我傾向自信地接下來，相信自己可以做到"},"display_num":16},{"id":"FC21","pair":"2-5","A":{"type":5,"text":"獨處和思考讓我感到有活力"},"B":{"type":2,"text":"和別人互動讓我感到有活力"},"display_num":17},{"id":"FC38","pair":"3-7","A":{"type":7,"text":"我做事情很在意過程有沒有讓我感到有趣和有活力"},"B":{"type":3,"text":"我做事情很在意有沒有達到可以讓別人印象深刻的成果"},"display_num":18},{"id":"FC55","pair":"5-7","A":{"type":5,"text":"我喜歡深入研究一件事，直到真正理解它的本質"},"B":{"type":7,"text":"我喜歡不斷接觸新事物，保持對各種可能性的好奇"},"display_num":19},{"id":"FC28","pair":"2-8","A":{"type":2,"text":"在衝突中我更傾向軟化氣氛、照顧雙方的感受"},"B":{"type":8,"text":"在衝突中我更傾向直接表態、把事情攤開來解決"},"display_num":20},{"id":"FC27","pair":"2-8","A":{"type":8,"text":"我傾向用主導和決策來影響身邊的人"},"B":{"type":2,"text":"我傾向用關心和支持來影響身邊的人"},"display_num":21},{"id":"FC50","pair":"4-8","A":{"type":4,"text":"我的情緒很細膩，有時候一件小事就能讓我感觸很深"},"B":{"type":8,"text":"我的情緒很直接，有想法或不滿時我會直接說出來"},"display_num":22},{"id":"FC40","pair":"3-8","A":{"type":8,"text":"遇到衝突時，我會直接表態，不太在意別人怎麼看我"},"B":{"type":3,"text":"遇到衝突時，我會評估如何處理才能維護自己的形象"},"display_num":23},{"id":"FC29","pair":"2-9","A":{"type":9,"text":"只要大家相處融洽，我存不存在感覺沒那麼重要"},"B":{"type":2,"text":"我會主動去關心別人，有時候會希望對方也能注意到我的付出"},"display_num":24},{"id":"FC63","pair":"6-8","A":{"type":8,"text":"面對威脅時，我會直接對抗，不太需要別人的支持"},"B":{"type":6,"text":"面對威脅時，我會先評估情況，確認自己有足夠的支持再行動"},"display_num":25},{"id":"FC66","pair":"6-9","A":{"type":6,"text":"我很難完全放鬆，腦子裡常常會想到各種可能出錯的狀況"},"B":{"type":9,"text":"我通常能保持平靜，很少會因為擔心未來的事而感到焦慮"},"display_num":26},{"id":"FC18","pair":"2-3","A":{"type":2,"text":"和別人建立深厚的信任關係對我來說比達成目標更重要"},"B":{"type":3,"text":"達成目標並讓別人看見我的能力對我來說比維持關係更重要"},"display_num":27},{"id":"FC58","pair":"5-8","A":{"type":8,"text":"遇到衝突時，我傾向直接面對，不喜歡拖延或迴避"},"B":{"type":5,"text":"遇到衝突時，我傾向退一步觀察，想清楚再回應"},"display_num":28},{"id":"FC17","pair":"2-3","A":{"type":3,"text":"我從完成一個被大家認可的目標中得到很大的滿足感"},"B":{"type":2,"text":"我從幫助別人解決問題中得到很大的滿足感"},"display_num":29},{"id":"FC02","pair":"1-2","A":{"type":1,"text":"工作上我更在意事情有沒有做對"},"B":{"type":2,"text":"工作上我更在意身邊的人有沒有得到足夠的支持"},"display_num":30},{"id":"FC45","pair":"4-6","A":{"type":4,"text":"我最害怕的是成為一個沒有特色、和別人沒有兩樣的人"},"B":{"type":6,"text":"我最害怕的是在需要幫助的時候，身邊沒有可以依靠的人"},"display_num":31},{"id":"FC23","pair":"2-6","A":{"type":2,"text":"在團隊中我自然會去照顧別人的需求和感受"},"B":{"type":6,"text":"在團隊中我很重視大家能不能互相信任和支持"},"display_num":32},{"id":"FC43","pair":"4-5","A":{"type":4,"text":"我內心有很多情感和想法，很渴望找到能真正理解我的人"},"B":{"type":5,"text":"我內心有很多想法，但我更享受獨自思考，不太需要別人理解"},"display_num":33},{"id":"FC10","pair":"1-6","A":{"type":6,"text":"我會留意周遭的變化，提早準備可能出現的狀況"},"B":{"type":1,"text":"我對自己的工作標準比對別人的要求還要嚴格"},"display_num":34},{"id":"FC46","pair":"4-6","A":{"type":6,"text":"我有時候會反覆想某件事會不會出問題，擔心自己沒有準備好"},"B":{"type":4,"text":"我有時候會覺得自己和別人不太一樣，很難被真正理解"},"display_num":35},{"id":"FC34","pair":"3-5","A":{"type":3,"text":"我傾向主動把自己的成果和能力展現給別人看"},"B":{"type":5,"text":"我傾向默默做好自己的事，不太需要別人的肯定"},"display_num":36},{"id":"FC31","pair":"3-4","A":{"type":3,"text":"我比較在意別人眼中我是否成功和有能力"},"B":{"type":4,"text":"我比較在意別人是否真正理解我這個人"},"display_num":37},{"id":"FC71","pair":"8-9","A":{"type":8,"text":"遇到不公平的事，我會直接站出來表態，不管會不會引起衝突"},"B":{"type":9,"text":"遇到不公平的事，我傾向忍下來，避免讓情況變得更複雜"},"display_num":38},{"id":"FC65","pair":"6-9","A":{"type":6,"text":"我會反覆確認事情有沒有問題，直到確定安全才能放鬆"},"B":{"type":9,"text":"我傾向不去想太多可能出現的問題，讓事情自然發展"},"display_num":39},{"id":"FC62","pair":"6-7","A":{"type":7,"text":"做決定時我傾向快速行動，相信之後遇到問題再調整就好"},"B":{"type":6,"text":"做決定前我需要充分確認，確保自己不會做出錯誤的選擇"},"display_num":40},{"id":"FC67","pair":"7-8","A":{"type":7,"text":"遇到限制時，我會想辦法找到繞過去的方法或新的出路"},"B":{"type":8,"text":"遇到限制時，我會直接挑戰它，要求改變或自己主導"},"display_num":41},{"id":"FC36","pair":"3-6","A":{"type":3,"text":"我習慣靠自己的能力和表現來獲得別人的信任"},"B":{"type":6,"text":"我習慣透過展現忠誠和可靠來獲得別人的信任"},"display_num":42},{"id":"FC01","pair":"1-2","A":{"type":2,"text":"做一件事時，我會先確保每個人的需求都有被照顧到"},"B":{"type":1,"text":"做一件事時，我會確保每個細節都正確無誤"},"display_num":43},{"id":"FC53","pair":"5-6","A":{"type":6,"text":"遇到困難時，我傾向尋求信任的人的意見，確認自己的判斷"},"B":{"type":5,"text":"遇到困難時，我傾向獨自思考和分析，找出自己的答案"},"display_num":44},{"id":"FC42","pair":"3-9","A":{"type":9,"text":"只要大家相處愉快，有沒有人注意到我的貢獻不是那麼重要"},"B":{"type":3,"text":"被別人看見我的努力和成果對我來說很重要"},"display_num":45},{"id":"FC09","pair":"1-6","A":{"type":1,"text":"發現工作流程有問題時，我會主動提出來要求改善"},"B":{"type":6,"text":"做決定前，我習慣先確認主管或團隊的看法"},"display_num":46},{"id":"FC20","pair":"2-4","A":{"type":4,"text":"看到別人有困難，我需要先整理好自己的情緒，才能回應對方"},"B":{"type":2,"text":"看到別人有困難，我會自然地想靠近幫忙"},"display_num":47},{"id":"FC05","pair":"1-4","A":{"type":4,"text":"當事情不如預期時，我會需要時間消化自己的感受"},"B":{"type":1,"text":"當事情不如預期時，我會想辦法找出問題並修正"},"display_num":48},{"id":"FC22","pair":"2-5","A":{"type":2,"text":"我很自然地會去關心身邊的人過得怎麼樣"},"B":{"type":5,"text":"我更習慣專注在自己的事情上，不太會主動關心別人的狀況"},"display_num":49},{"id":"FC44","pair":"4-5","A":{"type":4,"text":"我對自己的情緒感受很敏感，情緒對我的影響很大"},"B":{"type":5,"text":"我傾向用理性分析來理解事情，不太容易被情緒左右"},"display_num":50},{"id":"FC48","pair":"4-7","A":{"type":4,"text":"我比較喜歡深入探索少數幾件對我有意義的事"},"B":{"type":7,"text":"我比較喜歡廣泛嘗試各種新鮮有趣的事物"},"display_num":51},{"id":"FC39","pair":"3-8","A":{"type":3,"text":"我傾向透過展現優秀的成果來建立自己的影響力"},"B":{"type":8,"text":"我傾向透過直接主導和決策來建立自己的影響力"},"display_num":52},{"id":"FC41","pair":"3-9","A":{"type":9,"text":"我傾向順著事情自然發展，不太會特別設定目標去追求"},"B":{"type":3,"text":"我很清楚自己想達成什麼目標，並會主動去追求"},"display_num":53},{"id":"FC08","pair":"1-5","A":{"type":1,"text":"我做事情有一套自己認為正確的方式，不太容易被說服改變"},"B":{"type":5,"text":"我喜歡在行動前蒐集足夠的資訊，確保自己完全理解狀況"},"display_num":54},{"id":"FC26","pair":"2-7","A":{"type":2,"text":"看到別人開心，我會比自己開心還要有滿足感"},"B":{"type":7,"text":"我很自然地會把氣氛帶動起來，讓大家一起感到快樂"},"display_num":55},{"id":"FC61","pair":"6-7","A":{"type":6,"text":"面對未來我傾向先想到可能出現的問題，提早做好準備"},"B":{"type":7,"text":"面對未來我傾向想到各種令人興奮的可能性，樂觀地去嘗試"},"display_num":56},{"id":"FC14","pair":"1-8","A":{"type":8,"text":"我傾向主導事情的走向，必要時會打破既有的做法"},"B":{"type":1,"text":"我傾向在既有的規範內把事情做到最好"},"display_num":57},{"id":"FC68","pair":"7-8","A":{"type":7,"text":"我用樂觀和活力感染身邊的人"},"B":{"type":8,"text":"我用決斷和魄力帶動身邊的人"},"display_num":58},{"id":"FC69","pair":"7-9","A":{"type":7,"text":"我很難忍受無聊，會主動尋找新鮮有趣的事情來做"},"B":{"type":9,"text":"我可以很長時間做同樣的事，不太會感到無聊或需要刺激"},"display_num":59},{"id":"FC15","pair":"1-9","A":{"type":1,"text":"看到不對的事情，我很難假裝沒看見"},"B":{"type":9,"text":"為了維持和諧，我願意對一些不完美的事情睜一隻眼閉一隻眼"},"display_num":60},{"id":"FC56","pair":"5-7","A":{"type":5,"text":"獨處讓我感到充電，太多社交活動會讓我覺得疲憊"},"B":{"type":7,"text":"和別人互動、體驗新事物讓我感到充電，獨處太久會讓我無聊"},"display_num":61},{"id":"FC30","pair":"2-9","A":{"type":9,"text":"有人問我意見時我會給，但我不太會主動去介入別人的事"},"B":{"type":2,"text":"我很難對需要幫助的人視而不見，會忍不住想出手"},"display_num":62},{"id":"FC51","pair":"4-9","A":{"type":9,"text":"我不太需要別人特別關注我，融入群體對我來說就夠了"},"B":{"type":4,"text":"我希望別人能看見並理解我獨特的感受和想法"},"display_num":63},{"id":"FC12","pair":"1-7","A":{"type":7,"text":"面對無聊或重複的工作，我會想辦法讓它變得更有趣或尋找新的挑戰"},"B":{"type":1,"text":"面對無聊或重複的工作，我會提醒自己這是必要的責任"},"display_num":64},{"id":"FC04","pair":"1-3","A":{"type":3,"text":"我會根據不同的場合和對象調整自己的表現方式"},"B":{"type":1,"text":"就算沒有人看見，我也會堅持把事情做到我認為對的標準"},"display_num":65},{"id":"FC13","pair":"1-8","A":{"type":8,"text":"當我認為某件事做錯了，我會直接說出來，不太在意對方的反應"},"B":{"type":1,"text":"當我認為某件事做錯了，我會用講道理的方式表達我的不滿"},"display_num":66},{"id":"FC03","pair":"1-3","A":{"type":1,"text":"完成一件事時，我最在意的是過程有沒有做到位"},"B":{"type":3,"text":"完成一件事時，我最在意的是結果有沒有達到目標"},"display_num":67},{"id":"FC52","pair":"4-9","A":{"type":9,"text":"我通常能很快適應不同的環境和人，不太會感到格格不入"},"B":{"type":4,"text":"我有時候會強烈感受到自己和別人不一樣，這讓我既驕傲又孤獨"},"display_num":68},{"id":"FC33","pair":"3-5","A":{"type":5,"text":"別人怎麼看我對我來說沒那麼重要，我更在意自己是否真正理解一件事"},"B":{"type":3,"text":"我很在意自己在別人眼中的形象和表現"},"display_num":69},{"id":"FC49","pair":"4-8","A":{"type":4,"text":"我願意讓別人看見我脆弱的一面，因為這也是真實的我"},"B":{"type":8,"text":"我不太容易在別人面前展現脆弱，我更習慣展現強大的一面"},"display_num":70},{"id":"FC32","pair":"3-4","A":{"type":3,"text":"面對情緒低落時，我傾向把注意力放回工作和目標上"},"B":{"type":4,"text":"面對情緒低落時，我需要時間深入感受和理解自己的狀態"},"display_num":71},{"id":"FC24","pair":"2-6","A":{"type":6,"text":"我從知道團隊會互相支持、不會讓我單打獨鬥中得到安全感"},"B":{"type":2,"text":"我從幫助別人、讓別人過得更好中得到成就感"},"display_num":72}];
+
+const LK_QUESTIONS = [{"id":"LK24","type":5,"layer":"被認可方式","text":"當別人肯定我的分析和專業知識時，我會感到特別被重視。","reverse":false,"display_num":1},{"id":"LK29","type":6,"layer":"被認可方式","text":"當主管或團隊明確表示支持我、相信我時，我會感到特別有安全感和動力。","reverse":false,"display_num":2},{"id":"LK31","type":7,"layer":"核心恐懼","text":"被困在一個無聊、受限、沒有變化的情境中，會讓我感到很痛苦。","reverse":false,"display_num":3},{"id":"LK10","type":2,"layer":"壓力狀態","text":"當壓力很大時，我有時候會變得強勢或情緒化，要求別人按照我的方式來。","reverse":false,"display_num":4},{"id":"LK39","type":8,"layer":"被認可方式","text":"當別人尊重我的決定、把重要的事情交給我主導時，我會感到特別被重視。","reverse":false,"display_num":5},{"id":"LK19","type":4,"layer":"被認可方式","text":"當別人真正理解並欣賞我獨特的感受和想法時，我會感到特別被珍視。","reverse":false,"display_num":6},{"id":"LK02","type":1,"layer":"核心驅動","text":"我內心有一把尺，會不斷提醒我事情還可以做得更好。","reverse":false,"display_num":7},{"id":"LK28","type":6,"layer":"反向","text":"我通常對自己的判斷很有信心，不太需要別人的確認才能行動。","reverse":true,"display_num":8},{"id":"LK09","type":2,"layer":"被認可方式","text":"當別人說他們很需要我、沒有我不行時，我會感到特別有價值。","reverse":false,"display_num":9},{"id":"LK44","type":9,"layer":"被認可方式","text":"當別人真心感謝我的付出，讓我感覺自己的存在對團隊有意義時，我會特別感到滿足。","reverse":false,"display_num":10},{"id":"LK13","type":3,"layer":"反向","text":"就算沒有人注意到我的成就，我也不會感到特別失落。","reverse":true,"display_num":11},{"id":"LK08","type":2,"layer":"反向","text":"我不太需要別人的感謝或肯定，幫忙對我來說是很自然的事。","reverse":true,"display_num":12},{"id":"LK05","type":1,"layer":"壓力狀態","text":"當壓力很大時，我有時候會突然覺得自己很委屈，或是對周遭的事情感到特別悲觀。","reverse":false,"display_num":13},{"id":"LK16","type":4,"layer":"核心恐懼","text":"我很害怕自己只是一個普通、沒有特色的人。","reverse":false,"display_num":14},{"id":"LK12","type":3,"layer":"核心驅動","text":"我會根據場合調整自己的形象，讓自己在不同情境下都能表現得好。","reverse":false,"display_num":15},{"id":"LK34","type":7,"layer":"被認可方式","text":"當別人欣賞我的創意和活力，覺得我為團隊帶來正向能量時，我會感到特別開心。","reverse":false,"display_num":16},{"id":"LK33","type":7,"layer":"反向","text":"我可以長時間專注在同一件事上，不太需要新鮮感來維持動力。","reverse":true,"display_num":17},{"id":"LK22","type":5,"layer":"核心驅動","text":"我喜歡在充分理解一件事之後再採取行動。","reverse":false,"display_num":18},{"id":"LK25","type":5,"layer":"壓力狀態","text":"當壓力很大時，我有時候會變得衝動，做出不像自己的草率決定。","reverse":false,"display_num":19},{"id":"LK38","type":8,"layer":"反向","text":"我很願意把控制權交給別人，讓對方來主導也讓我感到自在。","reverse":true,"display_num":20},{"id":"LK14","type":3,"layer":"被認可方式","text":"當別人公開稱讚我的成果和能力時，我會感到特別有動力。","reverse":false,"display_num":21},{"id":"LK26","type":6,"layer":"核心恐懼","text":"在沒有足夠支持或確認的情況下做決定，會讓我感到很不安。","reverse":false,"display_num":22},{"id":"LK07","type":2,"layer":"核心驅動","text":"看到別人有需要，我很難不去想辦法幫忙。","reverse":false,"display_num":23},{"id":"LK32","type":7,"layer":"核心驅動","text":"我總是對未來充滿期待，腦子裡有很多想嘗試的事情和計畫。","reverse":false,"display_num":24},{"id":"LK11","type":3,"layer":"核心恐懼","text":"我很害怕在別人眼中顯得失敗或無能。","reverse":false,"display_num":25},{"id":"LK01","type":1,"layer":"核心恐懼","text":"當我發現自己犯了錯，我會長時間感到自責或不安。","reverse":false,"display_num":26},{"id":"LK30","type":6,"layer":"壓力狀態","text":"當壓力很大時，我有時候會變得過度在意表現，用忙碌和成果來掩飾內心的不安。","reverse":false,"display_num":27},{"id":"LK17","type":4,"layer":"核心驅動","text":"我很重視真實地表達自己的感受，即使這讓我顯得與眾不同。","reverse":false,"display_num":28},{"id":"LK40","type":8,"layer":"壓力狀態","text":"當壓力很大時，我有時候會變得退縮，把自己關起來，不想和任何人接觸。","reverse":false,"display_num":29},{"id":"LK15","type":3,"layer":"壓力狀態","text":"當壓力很大時，我有時候會變得麻木，失去動力，什麼都不想做。","reverse":false,"display_num":30},{"id":"LK06","type":2,"layer":"核心恐懼","text":"當我付出很多卻沒有得到回應時，我會感到失落或受傷。","reverse":false,"display_num":31},{"id":"LK04","type":1,"layer":"被認可方式","text":"當別人肯定我做事認真、一絲不苟時，我會感到特別被重視。","reverse":false,"display_num":32},{"id":"LK03","type":1,"layer":"反向","text":"就算工作沒有做到完美，我也能很快放下，不會太在意。","reverse":true,"display_num":33},{"id":"LK41","type":9,"layer":"核心恐懼","text":"當周遭出現衝突或緊張氣氛時，我會感到非常不舒服，很想讓它消失。","reverse":false,"display_num":34},{"id":"LK37","type":8,"layer":"核心驅動","text":"我習慣主導事情的走向，讓事情按照我認為對的方式進行。","reverse":false,"display_num":35},{"id":"LK43","type":9,"layer":"反向","text":"我很清楚自己想要什麼，不太容易因為顧慮別人而放棄自己的立場。","reverse":true,"display_num":36},{"id":"LK36","type":8,"layer":"核心恐懼","text":"被別人控制或掌握我的弱點，是我最不能接受的事。","reverse":false,"display_num":37},{"id":"LK42","type":9,"layer":"核心驅動","text":"為了維持和諧，我願意把自己的需求和意見放在後面。","reverse":false,"display_num":38},{"id":"LK27","type":6,"layer":"核心驅動","text":"我會提前想到很多可能出錯的狀況，並事先做好準備。","reverse":false,"display_num":39},{"id":"LK45","type":9,"layer":"壓力狀態","text":"當壓力很大時，我有時候會變得焦慮和擔憂，反覆想著各種可能出錯的狀況。","reverse":false,"display_num":40},{"id":"LK20","type":4,"layer":"壓力狀態","text":"當壓力很大時，我有時候會變得特別需要他人的陪伴和認同，甚至會為了讓別人喜歡我而委屈自己。","reverse":false,"display_num":41},{"id":"LK18","type":4,"layer":"反向","text":"我不太需要別人特別理解我的內心世界，被接受就夠了。","reverse":true,"display_num":42},{"id":"LK21","type":5,"layer":"核心恐懼","text":"當別人過度進入我的私人空間或佔用我的時間，我會感到不舒服。","reverse":false,"display_num":43},{"id":"LK23","type":5,"layer":"反向","text":"我很樂意和別人分享自己的想法和資源，不太需要保留私人空間。","reverse":true,"display_num":44},{"id":"LK35","type":7,"layer":"壓力狀態","text":"當壓力很大時，我有時候會變得完美主義，對細節過度挑剔，失去平常的彈性。","reverse":false,"display_num":45}];
+
+// STATE
+let phase = 'fc';
+let currentIndex = 0;
+let fcAnswers = {};
+let lkAnswers = {};
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function startQuiz() {
+  phase = 'fc'; currentIndex = 0; fcAnswers = {}; lkAnswers = {};
+  showScreen('question'); renderQuestion();
+}
+function startLikert() {
+  phase = 'lk'; currentIndex = 0;
+  showScreen('question'); renderQuestion();
+}
+function restart() { startQuiz(); }
+
+function renderQuestion() {
+  const isFC = phase === 'fc';
+  const questions = isFC ? FC_QUESTIONS : LK_QUESTIONS;
+  const q = questions[currentIndex];
+  const total = FC_QUESTIONS.length + LK_QUESTIONS.length;
+  const globalIndex = isFC ? currentIndex : FC_QUESTIONS.length + currentIndex;
+
+  const badge = document.getElementById('q-badge');
+  badge.textContent = isFC ? '風格傾向' : '內在驅動';
+  badge.className = 'q-type-badge ' + (isFC ? 'badge-fc' : 'badge-lk');
+  document.getElementById('q-counter').textContent = `${globalIndex + 1} / ${total}`;
+
+  const fill = document.getElementById('progress-fill');
+  fill.style.width = ((globalIndex + 1) / total * 100) + '%';
+  fill.className = 'progress-fill ' + (isFC ? 'fc' : 'lk');
+
+  document.getElementById('btn-prev').style.visibility = (globalIndex === 0) ? 'hidden' : 'visible';
+
+  const btnNext = document.getElementById('btn-next');
+  const hasAnswer = isFC ? fcAnswers[q.id] !== undefined : lkAnswers[q.id] !== undefined;
+  btnNext.disabled = !hasAnswer;
+
+  const isLast = isFC ? currentIndex === FC_QUESTIONS.length - 1 : currentIndex === LK_QUESTIONS.length - 1;
+  btnNext.textContent = isLast ? (isFC ? '完成第一部分 →' : '查看結果 →') : '繼續 →';
+
+  const body = document.getElementById('q-body');
+  body.innerHTML = '';
+  body.classList.remove('animate-in');
+  void body.offsetWidth;
+  body.classList.add('animate-in');
+
+  if (isFC) renderFC(body, q);
+  else renderLK(body, q);
+}
+
+function renderFC(body, q) {
+  const instr = document.createElement('div');
+  instr.className = 'q-instruction';
+  instr.textContent = '選擇更符合自己的描述';
+  body.appendChild(instr);
+
+  const opts = document.createElement('div');
+  opts.className = 'fc-options';
+  ['A','B'].forEach(side => {
+    const opt = document.createElement('button');
+    opt.className = 'fc-option' + (fcAnswers[q.id] === q[side].type ? ' selected' : '');
+    opt.innerHTML = `<span class="option-label">${side}</span>${q[side].text}`;
+    opt.onclick = () => {
+      fcAnswers[q.id] = q[side].type;
+      opts.querySelectorAll('.fc-option').forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+      document.getElementById('btn-next').disabled = false;
+    };
+    opts.appendChild(opt);
+  });
+  body.appendChild(opts);
+}
+
+function renderLK(body, q) {
+  const stmt = document.createElement('div');
+  stmt.className = 'lk-statement';
+  stmt.textContent = q.text;
+  body.appendChild(stmt);
+
+  const scale = document.createElement('div');
+  scale.className = 'lk-scale';
+  const labels = document.createElement('div');
+  labels.className = 'lk-labels';
+  labels.innerHTML = '<span>非常不符合</span><span>非常符合</span>';
+  scale.appendChild(labels);
+
+  const optsRow = document.createElement('div');
+  optsRow.className = 'lk-options';
+  for (let v = 1; v <= 5; v++) {
+    const btn = document.createElement('button');
+    btn.className = 'lk-option' + (lkAnswers[q.id] === v ? ' selected' : '');
+    btn.textContent = v;
+    btn.onclick = () => {
+      lkAnswers[q.id] = v;
+      optsRow.querySelectorAll('.lk-option').forEach(o => o.classList.remove('selected'));
+      btn.classList.add('selected');
+      document.getElementById('btn-next').disabled = false;
+    };
+    optsRow.appendChild(btn);
+  }
+  scale.appendChild(optsRow);
+  body.appendChild(scale);
+}
+
+function prevQuestion() {
+  if (currentIndex > 0) { currentIndex--; renderQuestion(); }
+  else if (phase === 'lk') { phase = 'fc'; currentIndex = FC_QUESTIONS.length - 1; renderQuestion(); }
+}
+
+function nextQuestion() {
+  const questions = phase === 'fc' ? FC_QUESTIONS : LK_QUESTIONS;
+  if (currentIndex < questions.length - 1) { currentIndex++; renderQuestion(); }
+  else if (phase === 'fc') { showScreen('transition'); }
+  else { showResult(); }
+}
+
+function calcScores() {
+  const fcScores = {1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0,9:0};
+  FC_QUESTIONS.forEach(q => { const c = fcAnswers[q.id]; if(c) fcScores[c]++; });
+  const lkScores = {1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0,9:0};
+  LK_QUESTIONS.forEach(q => {
+    let v = lkAnswers[q.id] || 3;
+    if(q.reverse) v = 6 - v;
+    lkScores[q.type] += v;
+  });
+  return { fcScores, lkScores };
+}
+
+function getTopType(scores) {
+  return parseInt(Object.entries(scores).sort((a,b)=>b[1]-a[1])[0][0]);
+}
+
+function drawSingleRadar(canvasId, scores, maxVal, color, topType, subType) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+
+  // 解決Retina/高DPI模糊問題
+  const dpr = window.devicePixelRatio || 1;
+  const cssW = canvas.offsetWidth || 320;
+  const cssH = cssW; // 正方形
+  canvas.width = cssW * dpr;
+  canvas.height = cssH * dpr;
+  canvas.style.width = cssW + 'px';
+  canvas.style.height = cssH + 'px';
+
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  const W = cssW, H = cssH;
+  const cx = W/2, cy = H/2;
+  const maxR = Math.min(W,H) * 0.34;
+  const N = 9;
+  const typeLabels = ['一','二','三','四','五','六','七','八','九'];
+  const vals = Object.values(scores);
+  const typeNums = [1,2,3,4,5,6,7,8,9];
+
+  ctx.clearRect(0, 0, W, H);
+
+  function getEdge(i, r) {
+    const angle = (i/N)*Math.PI*2 - Math.PI/2;
+    return { x: cx + Math.cos(angle)*r, y: cy + Math.sin(angle)*r };
+  }
+  function getPoint(i, val) {
+    const angle = (i/N)*Math.PI*2 - Math.PI/2;
+    const ratio = Math.max(val,0) / maxVal;
+    return { x: cx + Math.cos(angle)*maxR*ratio, y: cy + Math.sin(angle)*maxR*ratio };
+  }
+
+  // Grid rings
+  for (let ring = 1; ring <= 4; ring++) {
+    ctx.beginPath();
+    for (let i = 0; i < N; i++) {
+      const pt = getEdge(i, maxR*ring/4);
+      i===0 ? ctx.moveTo(pt.x,pt.y) : ctx.lineTo(pt.x,pt.y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(44,62,80,0.08)';
+    ctx.lineWidth = 1; ctx.stroke();
+  }
+
+  // Spokes
+  for (let i = 0; i < N; i++) {
+    const pt = getEdge(i, maxR);
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(pt.x,pt.y);
+    ctx.strokeStyle = 'rgba(44,62,80,0.12)'; ctx.lineWidth=1; ctx.stroke();
+  }
+
+  // Polygon fill
+  ctx.beginPath();
+  for (let i = 0; i < N; i++) {
+    const pt = getPoint(i, vals[i]);
+    i===0 ? ctx.moveTo(pt.x,pt.y) : ctx.lineTo(pt.x,pt.y);
+  }
+  ctx.closePath();
+  const rgb = color.includes('139') ? '139,111,78' : '74,124,142';
+  ctx.fillStyle = `rgba(${rgb},0.15)`; ctx.fill();
+  ctx.strokeStyle = color; ctx.lineWidth=2; ctx.stroke();
+
+  // Dots and score numbers on each axis
+  for (let i = 0; i < N; i++) {
+    const scorePt = getPoint(i, vals[i]);
+    // dot
+    ctx.beginPath();
+    ctx.arc(scorePt.x, scorePt.y, 3.5, 0, Math.PI*2);
+    ctx.fillStyle = color; ctx.fill();
+
+    // score number — 放在軸外側固定距離，避免和型名重疊
+    const angle = (i/N)*Math.PI*2 - Math.PI/2;
+    // 分數標在maxR的60%處旁邊，如果分數太低就放固定位置
+    const scoreR = Math.max(maxR * (vals[i]/maxVal) + 13, 20);
+    const sx = cx + Math.cos(angle)*scoreR;
+    const sy = cy + Math.sin(angle)*scoreR;
+
+    ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(vals[i], sx, sy);
+  }
+
+  // Type labels — 先畫白色背景再畫文字，避免被折線蓋住
+  for (let i = 0; i < N; i++) {
+    const pt = getEdge(i, maxR + 24);
+    const t = typeNums[i];
+    const isTop = t === topType;
+    const isSub = t === subType;
+
+    const label = typeLabels[i] + '型';
+    ctx.font = (isTop || isSub) ? 'bold 15px "Noto Sans TC", sans-serif' : '13px "Noto Sans TC", sans-serif';
+
+    // 白色背景
+    const tw = ctx.measureText(label).width;
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.fillRect(pt.x - tw/2 - 3, pt.y - 9, tw + 6, 18);
+
+    // 文字顏色：主型用主色、副型用淡色、其他用深灰
+    if (isTop) ctx.fillStyle = color;
+    else if (isSub) ctx.fillStyle = `rgba(${rgb},0.7)`;
+    else ctx.fillStyle = '#4A4A4A';
+
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, pt.x, pt.y);
+  }
+}
+
+function getSortedTypes(scores) {
+  return Object.entries(scores)
+    .map(([t,s]) => ({ type: parseInt(t), score: s }))
+    .sort((a,b) => b.score - a.score);
+}
+
+function getSubType(sorted, threshold) {
+  if (sorted.length < 2) return null;
+  const diff = sorted[0].score - sorted[1].score;
+  if (diff <= threshold) return sorted[1].type;
+  return null;
+}
+
+function buildDescCard(topType, subType, mode) {
+  // mode: 'fc' or 'lk'
+  const isFC = mode === 'fc';
+  const desc = DESCRIPTIONS[topType][mode];
+  const dotClass = isFC ? 'dot-fc' : 'dot-lk';
+  const headerClass = isFC ? 'fc' : 'lk';
+  const tagLabel = isFC ? '風格傾向・主型' : '內在驅動・主型';
+  const subTagLabel = isFC ? '副型補充' : '副型補充';
+
+  let subNote = '';
+  if (subType) {
+    subNote = `<div class="desc-section" style="background:#FBF7F3;border-left:3px solid var(--${isFC?'fc':'lk'}-color)">
+      <div class="desc-section-label" style="color:var(--${isFC?'fc':'lk'}-color)">⚡ 副型提示：${TYPE_NAMES[subType]}（${TYPE_SUBTITLES[subType]}）</div>
+      <div class="desc-section-text">分數與主型接近，解說時可參考${TYPE_NAMES[subType]}的特質作為補充說明。</div>
+    </div>`;
+  }
+
+  return `
+    <div class="desc-card-header ${headerClass}">
+      <div class="desc-card-icon">${TYPE_ICONS[topType]}</div>
+      <div class="desc-card-meta">
+        <div class="desc-card-tag">${tagLabel}</div>
+        <div class="desc-card-type">${TYPE_NAMES[topType]}・${TYPE_SUBTITLES[topType]}</div>
+      </div>
+    </div>
+    <div class="desc-highlights">
+      ${desc.highlights.map(h=>`<div class="highlight-item"><div class="highlight-dot ${dotClass}"></div><span>${h}</span></div>`).join('')}
+    </div>
+    <div class="desc-sections">
+      ${desc.sections.map(s=>`
+        <div class="desc-section">
+          <div class="desc-section-label">${s.label}</div>
+          <div class="desc-section-text">${s.text}</div>
+        </div>`).join('')}
+      ${subNote}
+    </div>
+  `;
+}
+
+function buildSubCard(subType, mode) {
+  const isFC = mode === 'fc';
+  const desc = DESCRIPTIONS[subType][mode];
+  const dotClass = isFC ? 'dot-fc' : 'dot-lk';
+  const headerClass = isFC ? 'fc' : 'lk';
+  const tagLabel = isFC ? '風格傾向・副型' : '內在驅動・副型';
+
+  return `<div class="sub-card">
+    <div class="sub-card-header ${headerClass}">
+      <div class="sub-card-icon">${TYPE_ICONS[subType]}</div>
+      <div>
+        <div class="sub-card-tag">${tagLabel}（分數接近，建議一併參考）</div>
+        <div class="sub-card-type">${TYPE_NAMES[subType]}・${TYPE_SUBTITLES[subType]}</div>
+      </div>
+    </div>
+    <div class="desc-highlights" style="background:#FAFAFA;border-bottom:1px solid var(--border)">
+      ${desc.highlights.map(h=>`<div class="highlight-item"><div class="highlight-dot ${dotClass}"></div><span>${h}</span></div>`).join('')}
+    </div>
+    <div class="desc-sections">
+      ${desc.sections.map(s=>`
+        <div class="desc-section">
+          <div class="desc-section-label">${s.label}</div>
+          <div class="desc-section-text">${s.text}</div>
+        </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function showResult() {
+  showScreen('result');
+  const { fcScores, lkScores } = calcScores();
+
+  const fcSorted = getSortedTypes(fcScores);
+  const lkSorted = getSortedTypes(lkScores);
+
+  const fcTop = fcSorted[0].type;
+  const lkTop = lkSorted[0].type;
+
+  // 副型門檻：FC差距≤3，LK差距≤4
+  const fcSub = getSubType(fcSorted, 3);
+  const lkSub = getSubType(lkSorted, 4);
+
+  // 結果頁標題
+  document.getElementById('result-fc-name').textContent = TYPE_NAMES[fcTop];
+  document.getElementById('result-fc-sub').textContent = TYPE_SUBTITLES[fcTop];
+  document.getElementById('result-lk-name').textContent = TYPE_NAMES[lkTop];
+  document.getElementById('result-lk-sub').textContent = TYPE_SUBTITLES[lkTop];
+
+  // 副型標示
+  const fcSub2 = document.getElementById('result-fc-sub2');
+  const lkSub2 = document.getElementById('result-lk-sub2');
+  if (fcSub) {
+    fcSub2.textContent = `副型：${TYPE_NAMES[fcSub]}（${TYPE_SUBTITLES[fcSub]}）`;
+  }
+  if (lkSub) {
+    lkSub2.textContent = `副型：${TYPE_NAMES[lkSub]}（${TYPE_SUBTITLES[lkSub]}）`;
+  }
+
+  // 一致性判斷（含副型）
+  const badge = document.getElementById('consistency-badge');
+  if (fcTop === lkTop) {
+    badge.className = 'consistency-badge badge-consistent';
+    document.getElementById('consistency-icon').textContent = '✅';
+    document.getElementById('consistency-text').textContent = '風格與驅動高度一致';
+  } else if (fcTop === lkSub || fcSub === lkTop) {
+    badge.className = 'consistency-badge badge-different';
+    document.getElementById('consistency-icon').textContent = '🔶';
+    document.getElementById('consistency-text').textContent = '主副型有交疊，整體方向接近';
+  } else {
+    badge.className = 'consistency-badge badge-different';
+    document.getElementById('consistency-icon').textContent = '⚠️';
+    document.getElementById('consistency-text').textContent = '風格與驅動有差異，建議兩張卡都說明';
+  }
+
+  // 雷達圖（傳入主型和副型供標色）
+  setTimeout(() => {
+    drawSingleRadar('radarFC', fcScores, 16, 'rgba(139,111,78,1)', fcTop, fcSub);
+    drawSingleRadar('radarLK', lkScores, 25, 'rgba(74,124,142,1)', lkTop, lkSub);
+  }, 150);
+
+  // FC 主型卡
+  document.getElementById('desc-fc').innerHTML = buildDescCard(fcTop, fcSub, 'fc');
+
+  // FC 副型卡
+  const fcSubEl = document.getElementById('desc-fc-sub');
+  if (fcSub) {
+    fcSubEl.innerHTML = buildSubCard(fcSub, 'fc');
+    fcSubEl.style.display = 'block';
+  } else {
+    fcSubEl.style.display = 'none';
+  }
+
+  // LK 主型卡
+  document.getElementById('desc-lk').innerHTML = buildDescCard(lkTop, lkSub, 'lk');
+
+  // LK 副型卡
+  const lkSubEl = document.getElementById('desc-lk-sub');
+  if (lkSub) {
+    lkSubEl.innerHTML = buildSubCard(lkSub, 'lk');
+    lkSubEl.style.display = 'block';
+  } else {
+    lkSubEl.style.display = 'none';
+  }
+}
+</script>
+</body>
+</html>
